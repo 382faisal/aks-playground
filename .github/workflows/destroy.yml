@@ -1,0 +1,46 @@
+name: 3 - Destroy
+
+on:
+  workflow_dispatch: # only by hand, never automatic
+    inputs:
+      confirm:
+        description: Type destroy to confirm
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aks-playground
+  cancel-in-progress: false
+
+env:
+  ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+  ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+  ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+  ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }}
+  STATE_ACCOUNT: ${{ vars.STATE_ACCOUNT }}
+  TF_VAR_resource_group_name: ${{ vars.RESOURCE_GROUP }}
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+defaults:
+  run:
+    working-directory: terraform
+
+jobs:
+  destroy:
+    if: inputs.confirm == 'destroy'
+    runs-on: ubuntu-latest
+    environment: playground # needs approval too
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Init
+        run: >
+          terraform init
+          -backend-config="storage_account_name=$STATE_ACCOUNT"
+          -backend-config="container_name=tfstate"
+          -backend-config="key=aks.tfstate"
+      - run: terraform destroy -auto-approve

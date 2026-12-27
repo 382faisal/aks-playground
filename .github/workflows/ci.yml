@@ -1,0 +1,21 @@
+name: 1 - Check pull request
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform fmt -check          # is the code tidy?
+      - run: terraform init -backend=false # no Azure login needed
+      - run: terraform validate            # is the code valid?

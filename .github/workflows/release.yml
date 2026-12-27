@@ -1,0 +1,61 @@
+name: 2 - Release (plan, approve, apply)
+
+on:
+  push:
+    tags: ["v*.*.*"]   # pushing a tag such as v1.0.0 starts this
+  workflow_dispatch:   # or run an existing tag again by hand
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aks-playground # one run at a time, so two runs can't fight over the state
+  cancel-in-progress: false
+
+env:
+  ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+  ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+  ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+  ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }} # opens the state storage account
+  STATE_ACCOUNT: ${{ vars.STATE_ACCOUNT }}
+  TF_VAR_resource_group_name: ${{ vars.RESOURCE_GROUP }}
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+defaults:
+  run:
+    working-directory: terraform
+
+jobs:
+  plan:
+    if: github.ref_type == 'tag' # only ever release a tag, never a branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Init
+        run: >
+          terraform init
+          -backend-config="storage_account_name=$STATE_ACCOUNT"
+          -backend-config="container_name=tfstate"
+          -backend-config="key=aks.tfstate"
+      - run: terraform validate
+      - name: Plan (read this before you approve)
+        run: terraform plan
+
+  apply:
+    needs: plan
+    runs-on: ubuntu-latest
+    environment: playground # pauses here until someone approves
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - name: Init
+        run: >
+          terraform init
+          -backend-config="storage_account_name=$STATE_ACCOUNT"
+          -backend-config="container_name=tfstate"
+          -backend-config="key=aks.tfstate"
+      - name: Apply
+        run: terraform apply -auto-approve
