@@ -5,3 +5,4 @@
 *.tfvars
 .env
 .DS_Store
+*.zip
