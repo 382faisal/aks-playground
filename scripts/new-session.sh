@@ -32,11 +32,13 @@ az storage container create --name tfstate --account-name "$STATE_ACCOUNT" \
   --account-key "$KEY" --output none
 
 echo "Saving the details in GitHub..."
-printf '%s' "$CLIENT_ID"     | gh secret set ARM_CLIENT_ID
-printf '%s' "$CLIENT_SECRET" | gh secret set ARM_CLIENT_SECRET
-printf '%s' "$TENANT"        | gh secret set ARM_TENANT_ID
-printf '%s' "$SUBSCRIPTION"  | gh secret set ARM_SUBSCRIPTION_ID
-printf '%s' "$KEY"           | gh secret set ARM_ACCESS_KEY
+for VAULT in playground-plan playground; do
+  printf '%s' "$CLIENT_ID"     | gh secret set ARM_CLIENT_ID       --env "$VAULT"
+  printf '%s' "$CLIENT_SECRET" | gh secret set ARM_CLIENT_SECRET   --env "$VAULT"
+  printf '%s' "$TENANT"        | gh secret set ARM_TENANT_ID       --env "$VAULT"
+  printf '%s' "$SUBSCRIPTION"  | gh secret set ARM_SUBSCRIPTION_ID --env "$VAULT"
+  printf '%s' "$KEY"           | gh secret set ARM_ACCESS_KEY      --env "$VAULT"
+done
 gh variable set RESOURCE_GROUP --body "$RG"
 gh variable set STATE_ACCOUNT  --body "$STATE_ACCOUNT"
 

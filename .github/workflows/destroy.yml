@@ -15,11 +15,6 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
-  ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
-  ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
-  ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
-  ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }}
   STATE_ACCOUNT: ${{ vars.STATE_ACCOUNT }}
   TF_VAR_resource_group_name: ${{ vars.RESOURCE_GROUP }}
   TF_IN_AUTOMATION: "true"
@@ -34,6 +29,12 @@ jobs:
     if: inputs.confirm == 'destroy'
     runs-on: ubuntu-latest
     environment: playground # needs approval too
+    env:
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+      ARM_ACCESS_KEY: ${{ secrets.ARM_ACCESS_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: hashicorp/setup-terraform@v4
