@@ -15,7 +15,7 @@ variable "location" {
 
 variable "node_count" {
   type    = number
-  default = 1
+  default = 2
 
   validation {
     condition     = var.node_count >= 1 && var.node_count <= 2
